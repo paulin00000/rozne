@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mechanizmy Deprywacji Snu w Leczeniu Depresji</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Lucide icons as SVG components
+        const Brain = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path>
+                <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path>
+                <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path>
+                <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path>
+                <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path>
+                <path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path>
+                <path d="M19.938 10.5a4 4 0 0 1 .585.396"></path>
+                <path d="M6 18a4 4 0 0 1-1.967-.516"></path>
+                <path d="M19.967 17.484A4 4 0 0 1 18 18"></path>
+            </svg>
+        );
+
+        const Activity = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+        );
+
+        const Dna = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 15c6.667-6 13.333 0 20-6"></path>
+                <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"></path>
+                <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"></path>
+                <path d="m17 6-2.5-2.5"></path>
+                <path d="m14 8-1-1"></path>
+                <path d="m7 18 2.5 2.5"></path>
+                <path d="m3.5 14.5.5.5"></path>
+                <path d="m20 9 .5.5"></path>
+                <path d="m6.5 12.5 1 1"></path>
+                <path d="m16.5 10.5 1 1"></path>
+                <path d="m10 16 1.5 1.5"></path>
+            </svg>
+        );
+
+        const Clock = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+        );
+
+        const TrendingUp = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+        );
+
+        const TrendingDown = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+                <polyline points="16 17 22 17 22 11"></polyline>
+            </svg>
+        );
+
+        const Zap = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+        );
+
+        const Moon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+        );
+
+        const Sun = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path>
+                <path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path>
+                <path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path>
+                <path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path>
+                <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+        );
+
+        const ChevronDown = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        );
+
+        const ChevronUp = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+        );
+
+        const DetailedSDMechanisms = () => {
+          const [expandedSection, setExpandedSection] = useState(null);
+
+          const toggleSection = (section) => {
+            setExpandedSection(expandedSection === section ? null : section);
+          };
+
+          return (
+            <div className="w-full max-w-7xl mx-auto p-6 bg-gradient-to-br from-slate-50 to-blue-50">
+              <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-8 rounded-2xl shadow-2xl mb-8">
+                <h1 className="text-4xl font-bold mb-4 flex items-center gap-3">
+                  <Moon />
+                  Mechanizmy Deprywacji Snu w Leczeniu Depresji
+                </h1>
+                <p className="text-lg opacity-90">Kompleksowe wyjaśnienie trzech kluczowych mechanizmów działania</p>
+              </div>
+
+              {/* MECHANISM 1 */}
+              <div className="bg-white rounded-xl shadow-lg mb-6 overflow-hidden border-2 border-purple-200">
+                <button
+                  onClick={() => toggleSection('monoamine')}
+                  className="w-full p-6 bg-gradient-to-r from-purple-50 to-purple-100 flex items-center justify-between hover:bg-purple-200 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="bg-purple-600 p-3 rounded-full">
+                      <Activity />
+                    </div>
+                    <div className="text-left">
+                      <h2 className="text-2xl font-bold text-purple-900">1. Neurotransmisja Monoaminergiczna</h2>
+                      <p className="text-purple-700">Wpływ na neuroprzekaźniki: serotoninę, noradrenalinę i dopaminę</p>
+                    </div>
+                  </div>
+                  {expandedSection === 'monoamine' ? <ChevronUp /> : <ChevronDown />}
+                </button>
+                
+                {expandedSection === 'monoamine' && (
+                  <div className="p-6 space-y-6">
+                    <div className="bg-purple-50 p-5 rounded-lg border-l-4 border-purple-600">
+                      <h3 className="font-bold text-lg text-purple-900 mb-3">Czym są monoaminy?</h3>
+                      <p className="text-purple-800 mb-3">
+                        Monoaminy to grupa neuroprzekaźników (substancji chemicznych w mózgu), która obejmuje:
+                      </p>
+                      <ul className="space-y-2 text-purple-800">
+                        <li className="flex items-start gap-2">
+                          <span className="font-bold text-purple-600">•</span>
+                          <span><strong>Serotonina (5-HT)</strong> - reguluje nastrój, sen, apetyt</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="font-bold text-purple-600">•</span>
+                          <span><strong>Noradrenalina (NA)</strong> - wpływa na czujność, energię, motywację</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="font-bold text-purple-600">•</span>
+                          <span><strong>Dopamina (DA)</strong> - odpowiada za uczucie przyjemności, motywację, nagrody</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="bg-red-50 p-5 rounded-lg border-2 border-red-300">
+                        <div className="flex items-center gap-2 mb-4">
+                          <TrendingDown />
+                          <h3 className="font-bold text-red-900 text-lg">W Depresji</h3>
+                        </div>
+                        <div className="space-y-3">
+                          <div className="bg-white p-3 rounded border-l-4 border-red-400">
+                            <p className="font-semibold text-red-900">↓ Obniżona serotonina</p>
+                            <p className="text-sm text-red-700">→ Przygnębienie, lęk, zaburzenia snu</p>
+                          </div>
+                          <div className="bg-white p-3 rounded border-l-4 border-red-400">
+                            <p className="font-semibold text-red-900">↓ Obniżona noradrenalina</p>
+                            <p className="text-sm text-red-700">→ Brak energii, zmęczenie, apatia</p>
+                          </div>
+                          <div className="bg-white p-3 rounded border-l-4 border-red-400">
+                            <p className="font-semibold text-red-900">↓ Obniżona dopamina</p>
+                            <p className="text-sm text-red-700">→ Anhedonia (brak przyjemności), brak motywacji</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-green-50 p-5 rounded-lg border-2 border-green-300">
+                        <div className="flex items-center gap-2 mb-4">
+                          <TrendingUp />
+                          <h3 className="font-bold text-green-900 text-lg">Po Deprywacji Snu</h3>
+                        </div>
+                        <div className="space-y-3">
+                          <div className="bg-white p-3 rounded border-l-4 border-green-400">
+                            <p className="font-semibold text-green-900">↑ Wzrost serotoniny</p>
+                            <p className="text-sm text-green-700">→ Poprawa nastroju, redukcja lęku</p>
+                          </div>
+                          <div className="bg-white p-3 rounded border-l-4 border-green-400">
+                            <p className="font-semibold text-green-900">↑ Wzrost noradrenaliny</p>
+                            <p className="text-sm text-green-700">→ Wzrost energii, lepsza czujność</p>
+                          </div>
+                          <div className="bg-white p-3 rounded border-l-4 border-green-400">
+                            <p className="font-semibold text-green-900">↑ Wzrost dopaminy</p>
+                            <p className="text-sm text-green-700">→ Powrót zdolności do odczuwania przyjemności</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-r from-purple-100 to-indigo-100 p-5 rounded-lg border-2 border-purple-300">
+                      <h4 className="font-bold text-purple-900 mb-3 flex items-center gap-2">
+                        <Zap />
+                        Mechanizm Działania
+                      </h4>
+                      <p className="text-purple-800 leading-relaxed">
+                        Deprywacja snu zwiększa dostępność monoamin w synapsach (połączeniach między neuronami) poprzez:
+                      </p>
+                      <ul className="mt-3 space-y-2 text-purple-800">
+                        <li>• <strong>Zwiększenie uwalniania</strong> neuroprzekaźników z neuronów presynaptycznych</li>
+                        <li>• <strong>Hamowanie wychwytu zwrotnego</strong> (re-uptake) - więcej neuroprzekaźników pozostaje w synapsie</li>
+                        <li>• <strong>Zwiększenie wrażliwości receptorów</strong> postsynaptycznych na neuroprzekaźniki</li>
+                      </ul>
+                      <div className="mt-4 bg-white p-3 rounded">
+                        <p className="text-sm text-purple-900 italic">
+                          💡 To podobny mechanizm do działania leków przeciwdepresyjnych (SSRI, SNRI), ale efekt jest szybszy - następuje w ciągu godzin, a nie tygodni!
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* MECHANISM 2 */}
+              <div className="bg-white rounded-xl shadow-lg mb-6 overflow-hidden border-2 border-blue-200">
+                <button
+                  onClick={() => toggleSection('neuroplasticity')}
+                  className="w-full p-6 bg-gradient-to-r from-blue-50 to-blue-100 flex items-center justify-between hover:bg-blue-200 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="bg-blue-600 p-3 rounded-full">
+                      <Brain />
+                    </div>
+                    <div className="text-left">
+                      <h2 className="text-2xl font-bold text-blue-900">2. Neuroplastyczność i BDNF</h2>
+                      <p className="text-blue-700">Zdolność mózgu do regeneracji i tworzenia nowych połączeń</p>
+                    </div>
+                  </div>
+                  {expandedSection === 'neuroplasticity' ? <ChevronUp /> : <ChevronDown />}
+                </button>
+                
+                {expandedSection === 'neuroplasticity' && (
+                  <div className="p-6 space-y-6">
+                    <div className="bg-blue-50 p-5 rounded-lg border-l-4 border-blue-600">
+                      <h3 className="font-bold text-lg text-blue-900 mb-3">Czym jest neuroplastyczność?</h3>
+                      <p className="text-blue-800 leading-relaxed">
+                        Neuroplastyczność to zdolność mózgu do reorganizacji strukturalnej i funkcjonalnej. 
+                        Obejmuje tworzenie nowych połączeń neuronalnych (synaps), wzrost dendrytów i aksónów, 
+                        a nawet powstawanie nowych neuronów (neurogeneza) w niektórych obszarach mózgu.
+                      </p>
+                    </div>
+
+                    <div className="bg-gradient-to-r from-blue-100 to-cyan-100 p-6 rounded-lg border-2 border-blue-300">
+                      <h3 className="font-bold text-lg text-blue-900 mb-4 flex items-center gap-2">
+                        <span className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm">BDNF</span>
+                        Brain-Derived Neurotrophic Factor
+                      </h3>
+                      <p className="text-blue-800 mb-4">
+                        <strong>BDNF</strong> to białko, które działa jak "nawóz dla mózgu" - promuje:
+                      </p>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="bg-white p-4 rounded-lg shadow">
+                          <p className="font-semibold text-blue-900 mb-2">✓ Przeżycie neuronów</p>
+                          <p className="text-sm text-blue-700">Chroni neurony przed uszkodzeniem i śmiercią</p>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg shadow">
+                          <p className="font-semibold text-blue-900 mb-2">✓ Wzrost neuronów</p>
+                          <p className="text-sm text-blue-700">Stymuluje rozrost dendrytów i aksónów</p>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg shadow">
+                          <p className="font-semibold text-blue-900 mb-2">✓ Tworzenie synaps</p>
+                          <p className="text-sm text-blue-700">Umożliwia komunikację między neuronami</p>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg shadow">
+                          <p className="font-semibold text-blue-900 mb-2">✓ Neurogeneza</p>
+                          <p className="text-sm text-blue-700">Powstawanie nowych neuronów w hipokampie</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid md:grid-cols-3 gap-6">
+                      <div className="bg-red-50 p-5 rounded-lg border-2 border-red-400 shadow-md">
+                        <h4 className="font-bold text-red-900 mb-3 flex items-center gap-2">
+                          <TrendingDown />
+                          Depresja
+                        </h4>
+                        <div className="space-y-3">
+                          <div className="bg-red-100 p-3 rounded">
+                            <p className="font-semibold text-red-900">↓↓ Bardzo niski BDNF</p>
+                          </div>
+                          <div className="text-sm text-red-800 space-y-2">
+                            <p>• Atrofia hipokampa</p>
+                            <p>• Utrata synaps</p>
+                            <p>• Gorsze uczenie się</p>
+                            <p>• Zaburzenia pamięci</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-yellow-50 p-5 rounded-lg border-2 border-yellow-400 shadow-md">
+                        <h4 className="font-bold text-yellow-900 mb-3 flex items-center gap-2">
+                          <Activity />
+                          Korelacja z HAM-D
+                        </h4>
+                        <div className="space-y-3">
+                          <div className="bg-yellow-100 p-3 rounded">
+                            <p className="font-semibold text-yellow-900">Odwrotna zależność</p>
+                          </div>
+                          <div className="text-sm text-yellow-800 space-y-2">
+                            <p className="font-semibold">Im niższy BDNF →</p>
+                            <p>→ Wyższy wynik HAM-D</p>
+                            <p>→ Cięższe objawy</p>
+                            <p className="mt-3 italic">HAM-D = skala oceny nasilenia depresji</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-green-50 p-5 rounded-lg border-2 border-green-400 shadow-md">
+                        <h4 className="font-bold text-green-900 mb-3 flex items-center gap-2">
+                          <TrendingUp />
+                          Po SD
+                        </h4>
+                        <div className="space-y-3">
+                          <div className="bg-green-100 p-3 rounded">
+                            <p className="font-semibold text-green-900">↑↑ Wzrost BDNF</p>
+                          </div>
+                          <div className="text-sm text-green-800 space-y-2">
+                            <p>• Regeneracja hipokampa</p>
+                            <p>• Nowe synapsy</p>
+                            <p>• Poprawa funkcji</p>
+                            <p>• <strong>SZYBSZA odpowiedź!</strong></p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-r from-cyan-100 to-blue-100 p-5 rounded-lg border-2 border-cyan-300">
+                      <h4 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
+                        <Zap />
+                        Kluczowe Obszary Mózgu
+                      </h4>
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <div className="bg-white p-4 rounded shadow">
+                          <p className="font-bold text-blue-900 mb-2">🧠 Hipokamp</p>
+                          <p className="text-sm text-blue-700">Pamięć i uczenie się - szczególnie podatny na spadek BDNF w depresji</p>
+                        </div>
+                        <div className="bg-white p-4 rounded shadow">
+                          <p className="font-bold text-blue-900 mb-2">🧠 Kora przedczołowa</p>
+                          <p className="text-sm text-blue-700">Funkcje wykonawcze, podejmowanie decyzji, regulacja emocji</p>
+                        </div>
+                        <div className="bg-white p-4 rounded shadow">
+                          <p className="font-bold text-blue-900 mb-2">🧠 Ciało migdałowate</p>
+                          <p className="text-sm text-blue-700">Przetwarzanie emocji, reakcje na stres</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-indigo-50 p-5 rounded-lg border-l-4 border-indigo-600">
+                      <p className="text-indigo-900 font-semibold mb-2">💡 Dlaczego to jest ważne?</p>
+                      <p className="text-indigo-800 leading-relaxed">
+                        Wzrost BDNF po deprywacji snu oznacza, że mózg może "naprawić" uszkodzenia 
+                        spowodowane przez depresję. To tłumaczy, dlaczego SD działa szybko - nie tylko 
+                        zmienia chemię mózgu (monoaminy), ale także pomaga w fizycznej regeneracji 
+                        struktur neuronalnych. Tradycyjne leki przeciwdepresyjne również zwiększają BDNF, 
+                        ale proces ten zajmuje tygodnie, podczas gdy SD może to zrobić w ciągu godzin.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* MECHANISM 3 */}
+              <div className="bg-white rounded-xl shadow-lg mb-6 overflow-hidden border-2 border-green-200">
+                <button
+                  onClick={() => toggleSection('genes')}
+                  className="w-full p-6 bg-gradient-to-r from-green-50 to-emerald-100 flex items-center justify-between hover:bg-green-200 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="bg-green-600 p-3 rounded-full">
+                      <Dna />
+                    </div>
+                    <div className="text-left">
+                      <h2 className="text-2xl font-bold text-green-900">3. Ekspresja Genów Zegara Biologicznego</h2>
+                      <p className="text-green-700">Regulacja rytmów dobowych i ich wpływ na nastrój</p>
+                    </div>
+                  </div>
+                  {expandedSection === 'genes' ? <ChevronUp /> : <ChevronDown />}
+                </button>
+                
+                {expandedSection === 'genes' && (
+                  <div className="p-6 space-y-6">
+                    <div className="bg-green-50 p-5 rounded-lg border-l-4 border-green-600">
+                      <h3 className="font-bold text-lg text-green-900 mb-3">Czym są geny zegara biologicznego?</h3>
+                      <p className="text-green-800 leading-relaxed mb-3">
+                        Geny zegara biologicznego (circadian clock genes) to geny, które kontrolują 
+                        wewnętrzny 24-godzinny rytm organizmu. Regulują one cykle snu i czuwania, 
+                        produkcję hormonów, temperaturę ciała, nastrój i wiele innych funkcji fizjologicznych.
+                      </p>
+                      <p className="text-green-800 leading-relaxed">
+                        <strong>Ekspresja genu</strong> oznacza proces, w którym informacja genetyczna jest 
+                        "włączana" i przekształcana w białka funkcjonalne. Wyższa ekspresja = więcej białka produkowanego.
+                      </p>
+                    </div>
+
+                    <div className="bg-gradient-to-r from-amber-100 to-orange-100 p-6 rounded-lg border-2 border-amber-300">
+                      <div className="flex items-center gap-3 mb-4">
+                        <Clock />
+                        <h3 className="font-bold text-lg text-amber-900">Kluczowe Geny w Badaniu</h3>
+                      </div>
+                      
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <div className="bg-white p-5 rounded-lg shadow-md">
+                          <div className="bg-amber-600 text-white px-3 py-1 rounded-full text-sm font-bold mb-3 inline-block">
+                            RORA
+                          </div>
+                          <p className="text-sm text-amber-900 font-semibold mb-2">RAR-Related Orphan Receptor Alpha</p>
+                          <p className="text-sm text-amber-800 leading-relaxed">
+                            Reguluje transkrypcję innych genów zegara. Wpływa na rytm dobowy i metabolizm. 
+                            Zaangażowany w neuroprotekcję i rozwój mózgu.
+                          </p>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-lg shadow-md">
+                          <div className="bg-orange-600 text-white px-3 py-1 rounded-full text-sm font-bold mb-3 inline-block">
+                            DEC2
+                          </div>
+                          <p className="text-sm text-orange-900 font-semibold mb-2">Differentially Expressed in Chondrocytes 2</p>
+                          <p className="text-sm text-orange-800 leading-relaxed">
+                            Represor transkrypcyjny - hamuje ekspresję innych genów zegara. 
+                            Wpływa na długość snu i rytm circadian. Mutacje mogą skracać potrzebę snu.
+                          </p>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-lg shadow-md">
+                          <div className="bg-red-600 text-white px-3 py-1 rounded-full text-sm font-bold mb-3 inline-block">
+                            PER1
+                          </div>
+                          <p className="text-sm text-red-900 font-semibold mb-2">Period Circadian Regulator 1</p>
+                          <p className="text-sm text-red-800 leading-relaxed">
+                            Główny regulator rytmu dobowego. Tworzy kompleksy białkowe regulujące cykl snu/czuwania. 
+                            Kluczowy dla synchronizacji z cyklem światło-ciemność.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 p-5 rounded-lg border-2 border-gray-300">
+                      <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <Sun />
+                        <Moon />
+                        Jak działają razem - pętla sprzężenia zwrotnego
+                      </h4>
+                      <div className="bg-white p-4 rounded-lg">
+                        <p className="text-gray-800 text-sm leading-relaxed">
+                          Te geny działają w złożonej pętli sprzężenia zwrotnego:
+                        </p>
+                        <ol className="mt-3 space-y-2 text-sm text-gray-700">
+                          <li><strong>1. Rano:</strong> Światło aktywuje PER1 → Organizm "wie", że jest dzień</li>
+                          <li><strong>2. W ciągu dnia:</strong> RORA reguluje ekspresję innych genów → Utrzymanie rytmu</li>
+                          <li><strong>3. Wieczorem:</strong> DEC2 hamuje geny → Przygotowanie do snu</li>
+                          <li><strong>4. W nocy:</strong> Niższa aktywność → Sen i regeneracja</li>
+                        </ol>
+                        <p className="mt-3 text-sm text-gray-700 italic">
+                          W depresji ta pętla jest zaburzona - organizm "nie wie", kiedy jest dzień, a kiedy noc.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="bg-gradient-to-br from-green-50 to-emerald-100 p-6 rounded-lg border-2 border-green-400 shadow-lg">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-bold text-green-900 text-xl">✓ Z Efektem Terapeutycznym</h3>
+                          <div className="bg-green-500 text-white rounded-full p-3">
+                            <TrendingUp />
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          <div className="bg-white p-4 rounded-lg shadow">
+                            <p className="font-bold text-green-900 mb-2">↑ WZROST ekspresji:</p>
+                            <div className="space-y-2 text-sm text-green-800">
+                              <p>• <span className="bg-amber-200 px-2 py-1 rounded">RORA</span> → Lepsza regulacja rytmu</p>
+                              <p>• <span className="bg-orange-200 px-2 py-1 rounded">DEC2</span> → Prawidłowe hamowanie</p>
+                              <p>• <span className="bg-red-200 px-2 py-1 rounded">PER1</span> → Resynchronizacja zegara</p>
+                            </div>
+                          </div>
+
+                          <div className="bg-green-100 p-4 rounded-lg border-l-4 border-green-600">
+                            <p className="font-semibold text-green-900 mb-2">Efekt kliniczny:</p>
+                            <ul className="space-y-1 text-sm text-green-800">
+                              <li>✓ Poprawa nastroju</li>
+                              <li>✓ Lepszy rytm snu</li>
+                              <li>✓ Więcej energii w dzień</li>
+                              <li>✓ Redukcja objawów depresji</li>
+                            </ul>
+                          </div>
+
+                          <div className="bg-emerald-50 p-3 rounded">
+                            <p className="text-sm text-emerald-900">
+                              <strong>Interpretacja:</strong> Deprywacja snu "resetuje" zegar biologiczny, 
+                              przywracając prawidłową ekspresję genów circadiannych.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-gradient-to-br from-red-50 to-rose-100 p-6 rounded-lg border-2 border-red-400 shadow-lg">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-bold text-red-900 text-xl">✗ Bez Efektu</h3>
+                          <div className="bg-red-500 text-white rounded-full p-3">
+                            <TrendingDown />
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          <div className="bg-white p-4 rounded-lg shadow">
+                            <p className="font-bold text-red-900 mb-2">↓ SPADEK ekspresji:</p>
+                            <div className="space-y-2 text-sm text-red-800">
+                              <p>• <span className="bg-amber-200 px-2 py-1 rounded">RORA</span> → Gorsza regulacja</p>
+                              <p>• <span className="bg-orange-200 px-2 py-1 rounded">DEC2</span> → Zaburzone hamowanie</p>
+                              <p>• <span className="bg-red-200 px-2 py-1 rounded">PER1</span> → Brak resynchronizacji</p>
+                            </div>
+                          </div>
+
+                          <div className="bg-red-100 p-4 rounded-lg border-l-4 border-red-600">
+                            <p className="font-semibold text-red-900 mb-2">Efekt kliniczny:</p>
+                            <ul className="space-y-1 text-sm text-red-800">
+                              <li>✗ Brak poprawy nastroju</li>
+                              <li>✗ Utrzymywanie się zaburzeń snu</li>
+                              <li>✗ Dalsze zmęczenie</li>
+                              <li>✗ Terapia nieskuteczna</li>
+                            </ul>
+                          </div>
+
+                          <div className="bg-rose-50 p-3 rounded">
+                            <p className="text-sm text-rose-900">
+                              <strong>Interpretacja:</strong> U tych pacjentów deprywacja snu dodatkowo 
+                              pogarsza funkcjonowanie zegara biologicznego, co może nasilać objawy.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-r from-indigo-100 to-purple-100 p-6 rounded-lg border-2 border-indigo-300">
+                      <h4 className="font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                        <Zap />
+                        Znaczenie Kliniczne
+                      </h4>
+                      <div className="space-y-3 text-indigo-800">
+                        <p className="leading-relaxed">
+                          <strong>Biomarker predykcyjny:</strong> Pomiar ekspresji tych genów PRZED terapią 
+                          może przewidzieć, którzy pacjenci odniosą korzyść z deprywacji snu, a którzy nie.
+                        </p>
+                        <div className="bg-white p-4 rounded-lg">
+                          <p className="font-semibold text-indigo-900 mb-2">Praktyczne zastosowanie:</p>
+                          <ul className="space-y-1 text-sm">
+                            <li>• Spersonalizowana medycyna - dobór odpowiedniej terapii</li>
+                            <li>• Unikanie nieskutecznych interwencji</li>
+                            <li>• Oszczędność czasu i zasobów</li>
+                            <li>• Lepsze wyniki leczenia</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-amber-50 p-5 rounded-lg border-l-4 border-amber-600">
+                      <p className="text-amber-900 font-semibold mb-2">🔬 Powiązanie z innymi mechanizmami</p>
+                      <p className="text-amber-800 text-sm leading-relaxed">
+                        Geny zegara biologicznego nie działają w izolacji - są ściśle powiązane z pozostałymi 
+                        dwoma mechanizmami. RORA i PER1 wpływają na produkcję serotoniny, a ekspresja genów 
+                        circadiannych jest regulowana przez BDNF. To pokazuje, jak te trzy mechanizmy współdziałają, 
+                        tworząc kompleksową odpowiedź organizmu na deprywację snu.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* SUMMARY */}
+              <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white p-8 rounded-2xl shadow-2xl">
+                <h2 className="text-3xl font-bold mb-6 flex items-center gap-3">
+                  <Brain />
+                  Podsumowanie: Jak To Wszystko Współdziała
+                </h2>
+                
+                <div className="grid md:grid-cols-3 gap-6 mb-6">
+                  <div className="bg-white bg-opacity-20 p-5 rounded-lg backdrop-blur">
+                    <h3 className="font-bold mb-3 text-lg">1️⃣ Szybki efekt</h3>
+                    <p className="text-sm opacity-90">
+                      Wzrost monoamin (serotonina, noradrenalina, dopamina) następuje w ciągu godzin
+                    </p>
+                  </div>
+                  <div className="bg-white bg-opacity-20 p-5 rounded-lg backdrop-blur">
+                    <h3 className="font-bold mb-3 text-lg">2️⃣ Regeneracja</h3>
+                    <p className="text-sm opacity-90">
+                      Wzrost BDNF promuje odbudowę połączeń neuronalnych i regenerację struktur mózgu
+                    </p>
+                  </div>
+                  <div className="bg-white bg-opacity-20 p-5 rounded-lg backdrop-blur">
+                    <h3 className="font-bold mb-3 text-lg">3️⃣ Reset rytmu</h3>
+                    <p className="text-sm opacity-90">
+                      Zmiany w ekspresji genów zegara resynchronizują rytm circadianny organizmu
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-white bg-opacity-20 p-6 rounded-lg backdrop-blur">
+                  <p className="font-semibold mb-3 text-lg">💡 Kluczowy wniosek:</p>
+                  <p className="leading-relaxed opacity-95">
+                    Deprywacja snu nie działa poprzez jeden prosty mechanizm, ale przez skomplikowaną 
+                    orkiestrację zmian biochemicznych, strukturalnych i genetycznych. Te trzy mechanizmy 
+                    się wzajemnie wzmacniają: monoaminy wpływają na BDNF, BDNF reguluje geny, a geny 
+                    circadianne kontrolują produkcję monoamin. To wyjaśnia zarówno szybki efekt terapeutyczny 
+                    SD (monoaminy), jak i długotrwałe korzyści (neuroplastyczność) oraz możliwość przewidywania 
+                    skuteczności (geny jako biomarkery).
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        ReactDOM.render(<DetailedSDMechanisms />, document.getElementById('root'));
+    </script>
+</body>
+</html>
